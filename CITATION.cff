@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use this research code or dataset, please cite the archived version once a DOI is assigned."
-title: "The Geography of Emergency Access"
+message: "Preliminary distance-based accessibility analysis. Please cite the archived version once a DOI is assigned."
+title: "Straight-Line Proximity to Public-Eligible Emergency Shelters in Orange County, Florida: A Tract-Level Descriptive Analysis"
 authors:
   - family-names: "Ford"
     given-names: "Will"
