@@ -1,12 +1,13 @@
 """Download archived source inputs for Orange County shelter access project.
-No API key is required for this basic ACS query; saves raw TIGER/Line and ACS files
-with retrieval metadata. Retries transient Census API failures and logs diagnostics.
+Requires CENSUS_API_KEY (stored as a GitHub Actions secret); saves raw TIGER/Line
+and ACS files with retrieval metadata. Retries transient Census API failures.
 """
 from pathlib import Path
 from datetime import datetime, timezone
 import csv
 import hashlib
 import json
+import os
 import time
 import requests
 
@@ -37,12 +38,21 @@ def fetch_acs():
         "User-Agent": "OrangeCountyShelterAccessResearch/1.0 (public research data retrieval)",
         "Accept": "application/json",
     }
+    api_key = os.environ.get("CENSUS_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("Missing CENSUS_API_KEY environment variable. Add a GitHub Actions repository secret named CENSUS_API_KEY.")
+    params = {**ACS_PARAMS, "key": api_key}
     last_error = None
     for attempt in range(1, 6):
         try:
-            response = requests.get(ACS_URL, params=ACS_PARAMS, headers=headers, timeout=120)
-            response.raise_for_status()
+            response = requests.get(ACS_URL, params=params, headers=headers, timeout=120, allow_redirects=False)
             print(f"ACS HTTP status: {response.status_code}; content-type: {response.headers.get('Content-Type')}; body bytes: {len(response.content)}")
+            if response.is_redirect:
+                location = response.headers.get("Location", "")
+                if "missing_key" in location.lower():
+                    raise RuntimeError("Census API rejected the request for missing API key. Verify CENSUS_API_KEY is configured as a GitHub secret.")
+                raise RuntimeError(f"Census API unexpectedly redirected the request to {location!r}.")
+            response.raise_for_status()
             if not response.content.strip():
                 raise RuntimeError(f"Census ACS API returned an empty body (HTTP {response.status_code}).")
             try:
@@ -77,7 +87,8 @@ def main():
         csv.writer(fp).writerows(payload)
     sources["acs"] = {
         "url": ACS_URL,
-        "request_url": requested_url,
+        "request_url": ACS_URL,
+        "request_parameters": {k: v for k, v in ACS_PARAMS.items()},
         "request_variables": ACS_PARAMS["get"],
         "geography": "tracts, Orange County, Florida (state 12, county 095)",
         "saved_file": str(acs_path.relative_to(ROOT)),
@@ -89,7 +100,7 @@ def main():
         "retrieved_utc": datetime.now(timezone.utc).isoformat(),
         "tigerline": sources["tigerline"],
         "acs": sources["acs"],
-        "notes": "Raw inputs are saved for reproducibility. No private API key is stored.",
+        "notes": "Raw inputs are saved for reproducibility. Census API key is used only for request authentication and is never saved.",
     }
     (RAW / "download_metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     print(f"Done. ACS rows saved: {len(payload)-1} tracts. Raw files saved under data/raw.")
