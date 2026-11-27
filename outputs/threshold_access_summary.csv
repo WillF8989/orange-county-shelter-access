@@ -1,0 +1,5 @@
+distance_threshold_miles,tracts_within,tracts_total,pct_tracts_within,population_within,population_total,pct_population_within,population_beyond
+3,127,267,47.57,653675,1440471,45.38,786796
+5,215,267,80.52,1119322,1440471,77.71,321149
+10,267,267,100.0,1440471,1440471,100.0,0
+15,267,267,100.0,1440471,1440471,100.0,0

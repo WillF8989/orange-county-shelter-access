@@ -1,0 +1,102 @@
+{
+  "tract_count": 267,
+  "population_sum": 1440471,
+  "households_sum": 508907,
+  "zero_vehicle_households_sum": 27551,
+  "zero_vehicle_share_percent": 5.4138,
+  "spearman_zero_vehicle_pct_vs_centroid_distance": {
+    "rho": -0.14237567223406258,
+    "p_value": 0.020418066326545158
+  },
+  "analysis_type": "Straight-line geographic proximity; not driving time or route distance",
+  "public_eligible_shelters_used": 11,
+  "manual_coordinate_site": "OC-10 Lake Nona High School; pin confirmation pending",
+  "thresholds": [
+    {
+      "distance_threshold_miles": 3,
+      "tracts_within": 127,
+      "tracts_total": 267,
+      "pct_tracts_within": 47.57,
+      "population_within": 653675,
+      "population_total": 1440471,
+      "pct_population_within": 45.38,
+      "population_beyond": 786796
+    },
+    {
+      "distance_threshold_miles": 5,
+      "tracts_within": 215,
+      "tracts_total": 267,
+      "pct_tracts_within": 80.52,
+      "population_within": 1119322,
+      "population_total": 1440471,
+      "pct_population_within": 77.71,
+      "population_beyond": 321149
+    },
+    {
+      "distance_threshold_miles": 10,
+      "tracts_within": 267,
+      "tracts_total": 267,
+      "pct_tracts_within": 100.0,
+      "population_within": 1440471,
+      "population_total": 1440471,
+      "pct_population_within": 100.0,
+      "population_beyond": 0
+    },
+    {
+      "distance_threshold_miles": 15,
+      "tracts_within": 267,
+      "tracts_total": 267,
+      "pct_tracts_within": 100.0,
+      "population_within": 1440471,
+      "population_total": 1440471,
+      "pct_population_within": 100.0,
+      "population_beyond": 0
+    }
+  ],
+  "quartiles": [
+    {
+      "quartile": "Q1 Lowest",
+      "tract_count": 67,
+      "zero_vehicle_pct_min": 0.0,
+      "zero_vehicle_pct_max": 1.48,
+      "population": 354344,
+      "mean_centroid_distance_miles": 3.448,
+      "median_centroid_distance_miles": 3.239,
+      "population_weighted_mean_distance_miles": 3.582,
+      "mean_boundary_distance_miles": 2.366
+    },
+    {
+      "quartile": "Q2",
+      "tract_count": 66,
+      "zero_vehicle_pct_min": 1.49,
+      "zero_vehicle_pct_max": 3.79,
+      "population": 352797,
+      "mean_centroid_distance_miles": 3.609,
+      "median_centroid_distance_miles": 3.49,
+      "population_weighted_mean_distance_miles": 3.707,
+      "mean_boundary_distance_miles": 2.675
+    },
+    {
+      "quartile": "Q3",
+      "tract_count": 66,
+      "zero_vehicle_pct_min": 3.79,
+      "zero_vehicle_pct_max": 7.62,
+      "population": 384217,
+      "mean_centroid_distance_miles": 3.214,
+      "median_centroid_distance_miles": 2.992,
+      "population_weighted_mean_distance_miles": 3.462,
+      "mean_boundary_distance_miles": 2.212
+    },
+    {
+      "quartile": "Q4 Highest",
+      "tract_count": 66,
+      "zero_vehicle_pct_min": 7.67,
+      "zero_vehicle_pct_max": 28.95,
+      "population": 335979,
+      "mean_centroid_distance_miles": 2.852,
+      "median_centroid_distance_miles": 2.666,
+      "population_weighted_mean_distance_miles": 2.878,
+      "mean_boundary_distance_miles": 2.123
+    }
+  ]
+}

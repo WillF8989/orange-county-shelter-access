@@ -1,0 +1,5 @@
+quartile,tract_count,zero_vehicle_pct_min,zero_vehicle_pct_max,population,mean_centroid_distance_miles,median_centroid_distance_miles,population_weighted_mean_distance_miles,mean_boundary_distance_miles
+Q1 Lowest,67,0.0,1.48,354344,3.448,3.239,3.582,2.366
+Q2,66,1.49,3.79,352797,3.609,3.49,3.707,2.675
+Q3,66,3.79,7.62,384217,3.214,2.992,3.462,2.212
+Q4 Highest,66,7.67,28.95,335979,2.852,2.666,2.878,2.123
