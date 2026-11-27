@@ -40,10 +40,10 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-The Census API key is required for the current pipeline. Request one at the Census API key page, then set it in the current terminal session:
+A Census API key is optional for this query but recommended if you plan to make repeated requests. If you have one, set it in the current terminal session:
 
 ```bash
-export CENSUS_API_KEY="PASTE_YOUR_KEY_HERE"
+# Optional: export CENSUS_API_KEY="PASTE_YOUR_KEY_HERE"
 python run_accessibility_model.py
 ```
 
@@ -61,7 +61,7 @@ py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-$env:CENSUS_API_KEY="PASTE_YOUR_KEY_HERE"
+# Optional: $env:CENSUS_API_KEY="PASTE_YOUR_KEY_HERE"
 python run_accessibility_model.py
 ```
 
