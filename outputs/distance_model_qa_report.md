@@ -11,9 +11,12 @@ This analysis measures straight-line distance from 2023 census tract geometric c
 - Zero-vehicle share of summed households: 5.41%
 - Public-eligible shelters used: 11
 - OC-10 Lake Nona High uses a manually sourced point; pin review is still needed.
+- Zero-vehicle-share analysis includes 265 tracts; 2 tracts with missing household denominator are excluded from quartile/correlation tests.
+- Zero-vehicle-share analysis includes 265 tracts; 2 tracts with missing household denominator are excluded from quartile/correlation tests.
 
 ## Association
-Spearman correlation between tract zero-vehicle-household share and centroid distance: rho=-0.1424, p=0.02042. This is descriptive, tract-level correlation, not individual-level or causal evidence.
+Spearman correlation between tract zero-vehicle-household share and centroid distance: rho=-0.1424, p=0.02042 (n=265). This is descriptive, tract-level correlation, not individual-level or causal evidence.
+Quartile tests: Kruskal-Wallis H=7.2048, p=0.06565; Q4-vs-Q1 Mann-Whitney U=1800.0, p=0.0647.
 
 ## Distance-threshold coverage
 |   distance_threshold_miles |   tracts_within |   tracts_total |   pct_tracts_within |   population_within |   population_total |   pct_population_within |   population_beyond |
@@ -22,6 +25,20 @@ Spearman correlation between tract zero-vehicle-household share and centroid dis
 |                          5 |             215 |            267 |               80.52 |         1.11932e+06 |        1.44047e+06 |                   77.71 |              321149 |
 |                         10 |             267 |            267 |              100    |         1.44047e+06 |        1.44047e+06 |                  100    |                   0 |
 |                         15 |             267 |            267 |              100    |         1.44047e+06 |        1.44047e+06 |                  100    |                   0 |
+
+## Boundary-distance sensitivity (tract boundary to shelter)
+|   boundary_distance_threshold_miles |   tracts_within |   population_within |   population_total |   pct_population_within |
+|------------------------------------:|----------------:|--------------------:|-------------------:|------------------------:|
+|                                   3 |             187 |         1.01044e+06 |        1.44047e+06 |                   70.15 |
+|                                   5 |             248 |         1.33177e+06 |        1.44047e+06 |                   92.45 |
+|                                  10 |             267 |         1.44047e+06 |        1.44047e+06 |                  100    |
+
+## Boundary-distance sensitivity (tract boundary to shelter)
+|   boundary_distance_threshold_miles |   tracts_within |   population_within |   population_total |   pct_population_within |
+|------------------------------------:|----------------:|--------------------:|-------------------:|------------------------:|
+|                                   3 |             187 |         1.01044e+06 |        1.44047e+06 |                   70.15 |
+|                                   5 |             248 |         1.33177e+06 |        1.44047e+06 |                   92.45 |
+|                                  10 |             267 |         1.44047e+06 |        1.44047e+06 |                  100    |
 
 ## Zero-vehicle quartile comparison
 | quartile   |   tract_count |   zero_vehicle_pct_min |   zero_vehicle_pct_max |   population |   mean_centroid_distance_miles |   median_centroid_distance_miles |   population_weighted_mean_distance_miles |   mean_boundary_distance_miles |

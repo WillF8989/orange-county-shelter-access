@@ -8,6 +8,12 @@
     "rho": -0.14237567223406258,
     "p_value": 0.020418066326545158
   },
+  "quartile_tests": {
+    "kruskal_H": 7.2048095200239,
+    "kruskal_p": 0.06564852292110258,
+    "Q4_vs_Q1_mann_whitney_U": 1800.0,
+    "Q4_vs_Q1_mann_whitney_p": 0.06470084744751822
+  },
   "analysis_type": "Straight-line geographic proximity; not driving time or route distance",
   "public_eligible_shelters_used": 11,
   "manual_coordinate_site": "OC-10 Lake Nona High School; pin confirmation pending",
@@ -51,6 +57,29 @@
       "population_total": 1440471,
       "pct_population_within": 100.0,
       "population_beyond": 0
+    }
+  ],
+  "boundary_threshold_sensitivity": [
+    {
+      "boundary_distance_threshold_miles": 3,
+      "tracts_within": 187,
+      "population_within": 1010443,
+      "population_total": 1440471,
+      "pct_population_within": 70.15
+    },
+    {
+      "boundary_distance_threshold_miles": 5,
+      "tracts_within": 248,
+      "population_within": 1331773,
+      "population_total": 1440471,
+      "pct_population_within": 92.45
+    },
+    {
+      "boundary_distance_threshold_miles": 10,
+      "tracts_within": 267,
+      "population_within": 1440471,
+      "population_total": 1440471,
+      "pct_population_within": 100.0
     }
   ],
   "quartiles": [
