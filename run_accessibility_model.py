@@ -144,9 +144,13 @@ def query_fema_flood_zones(bbox, tile_size=0.15):
     minx, miny, maxx, maxy = bbox
     features = []
     x = minx
+    tile_total = max(1, int((maxx-minx)/tile_size)+1) * max(1, int((maxy-miny)/tile_size)+1)
+    tile_count = 0
     while x < maxx:
         y = miny
         while y < maxy:
+            tile_count += 1
+            print(f"  FEMA tile {tile_count}/{tile_total}...", flush=True)
             tile = box(x, y, min(x + tile_size, maxx), min(y + tile_size, maxy))
             params = {
                 "where": "FLD_ZONE IN ('A','AE','AH','AO','AR','A99','V','VE')",
@@ -158,8 +162,27 @@ def query_fema_flood_zones(bbox, tile_size=0.15):
             offset = 0
             while True:
                 params["resultOffset"] = offset
-                response = requests.get(FEMA_LAYER_URL, params=params, timeout=120)
-                response.raise_for_status()
+                response = None
+                last_error = None
+                # FEMA's ArcGIS endpoint can reset connections during large spatial queries.
+                # Retry transient transport failures and 5xx/429 responses with backoff.
+                for retry in range(1, 6):
+                    try:
+                        response = requests.get(FEMA_LAYER_URL, params=params, timeout=(30, 180))
+                        if response.status_code == 429 or response.status_code >= 500:
+                            raise requests.HTTPError(f"Transient FEMA HTTP {response.status_code}", response=response)
+                        response.raise_for_status()
+                        break
+                    except (requests.RequestException, requests.Timeout) as exc:
+                        last_error = exc
+                        if retry == 5:
+                            raise RuntimeError(
+                                f"FEMA query failed after 5 attempts for tile {tile.bounds} "
+                                f"offset {offset}: {last_error}"
+                            ) from exc
+                        wait = min(15 * (2 ** (retry - 1)), 120)
+                        print(f"  FEMA tile request failed ({exc}); retry {retry}/5 after {wait}s", flush=True)
+                        time.sleep(wait)
                 payload = response.json()
                 if "error" in payload:
                     raise RuntimeError(f"FEMA ArcGIS error: {payload['error']}")
