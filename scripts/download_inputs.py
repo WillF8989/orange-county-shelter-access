@@ -1,5 +1,5 @@
 """Download archived source inputs for Orange County shelter access project.
-Requires a Census API key. Saves raw TIGER/Line and ACS files with retrieval metadata.
+No API key is currently included; saves raw TIGER/Line and ACS files with retrieval metadata.
 This script does not fetch OSM road graphs or FEMA flood polygons; those are retrieved by the model.
 """
 from pathlib import Path
