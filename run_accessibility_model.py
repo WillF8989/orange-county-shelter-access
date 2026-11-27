@@ -23,6 +23,9 @@ for folder in ["data/processed", "figures", "outputs", "manuscript"]:
     (ROOT / folder).mkdir(parents=True, exist_ok=True)
 ox.settings.use_cache = True
 ox.settings.log_console = False
+# Give Overpass longer to respond and retry transient capacity errors.
+ox.settings.timeout = 180
+ox.settings.overpass_rate_limit = True
 WGS84 = "EPSG:4326"
 FL_EAST = "EPSG:2236"
 TIGER_URL = "https://www2.census.gov/geo/tiger/TIGER2023/TRACT/tl_2023_12_tract.zip"
@@ -104,7 +107,29 @@ def fetch_tracts_and_acs():
 def build_road_graph():
     print("[3/6] Building OSM drivable road network...")
     SOURCE_ACCESS_TIMES["osm_network_started_utc"] = datetime.now(timezone.utc).isoformat()
-    graph = ox.graph_from_place("Orange County, Florida, USA", network_type="drive", simplify=True)
+    place = "Orange County, Florida, USA"
+    graph = None
+    last_error = None
+    # The public Overpass service can temporarily return 502 when its queue is full.
+    # Retry with exponential backoff instead of failing on the first transient response.
+    for attempt in range(1, 7):
+        try:
+            print(f"  Overpass download attempt {attempt}/6...")
+            graph = ox.graph_from_place(place, network_type="drive", simplify=True)
+            break
+        except Exception as exc:
+            last_error = exc
+            if attempt == 6:
+                raise RuntimeError(
+                    "OSM road-network download failed after six attempts. "
+                    "This may be a temporary Overpass capacity issue; rerun the workflow later."
+            ) from exc
+            wait_seconds = min(30 * (2 ** (attempt - 1)), 300)
+            print(f"  Overpass request failed: {exc}")
+            print(f"  Waiting {wait_seconds}s before retry...")
+            time.sleep(wait_seconds)
+    if graph is None:
+        raise RuntimeError(f"OSMnx returned no graph: {last_error}")
     graph = ox.add_edge_speeds(graph)
     graph = ox.add_edge_travel_times(graph)
     for _, _, _, d in graph.edges(keys=True, data=True):
