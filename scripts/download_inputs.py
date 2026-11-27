@@ -22,21 +22,16 @@ ACS_PARAMS = {
 def download_file(url, destination):
     response = requests.get(url, timeout=180)
     response.raise_for_status()
-    destination.write_bytes(response.content
-    )
+    destination.write_bytes(response.content)
     return {"url": url, "bytes": destination.stat().st_size, "sha256": __import__("hashlib").sha256(destination.read_bytes()).hexdigest()}
 
 def main():
-    key = os.getenv("CENSUS_API_KEY", "").strip()
-    if not key:
-        raise SystemExit("Set CENSUS_API_KEY in your environment before downloading ACS data.")
     sources = {}
     tiger_path = RAW / "tigerline_2023_tracts_fl.zip"
     print("Downloading TIGER/Line 2023 Florida tract file...")
     sources["tigerline"] = download_file(TIGER_URL, tiger_path)
     print("Fetching ACS 2023 5-year Orange County tract estimates...")
     params = dict(ACS_PARAMS)
-    params["key"] = key
     response = requests.get(ACS_URL, params=params, timeout=120)
     response.raise_for_status()
     payload = response.json()
