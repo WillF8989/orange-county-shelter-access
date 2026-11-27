@@ -124,7 +124,7 @@ def query_fema_flood_zones(bbox, tile_size=0.15):
         while y < maxy:
             tile = box(x, y, min(x + tile_size, maxx), min(y + tile_size, maxy))
             params = {
-                "where": "FLD_ZONE IN ('A','AE','AH','AO','VE')",
+                "where": "FLD_ZONE IN ('A','AE','AH','AO','AR','A99','V','VE')",
                 "geometry": f"{tile.bounds[0]},{tile.bounds[1]},{tile.bounds[2]},{tile.bounds[3]}",
                 "geometryType": "esriGeometryEnvelope", "inSR": 4326,
                 "spatialRel": "esriSpatialRelIntersects", "outFields": "FLD_ZONE,SFHA_TF",
@@ -259,7 +259,7 @@ def summarize_and_plot(gdf, shelters):
         "acs_vintage": "2023 ACS 5-year estimates",
         "tiger_line_vintage": "2023",
         "scenarios": ["baseline_free_flow", "moderate_congestion_75pct_speed", "severe_congestion_50pct_speed", "fema_flood_zone_edge_removal"],
-        "flood_test_note": "Hypothetical mapped flood-zone edge removal, not a storm forecast or actual closure map.",
+        "flood_test_note": "Hypothetical mapped flood-zone edge removal (A, AE, AH, AO, AR, A99, V, VE), not a storm forecast or actual closure map.",
         "census_api_key_used": bool(os.environ.get("CENSUS_API_KEY", "").strip()),
         "output_files": ["outputs/summary_tables.csv", "data/processed/tract_accessibility_results.csv", "figures/fig1_baseline_accessibility.png", "figures/fig2_flood_disruption.png", "figures/fig3_zero_vehicle_comparison.png"],
     }
