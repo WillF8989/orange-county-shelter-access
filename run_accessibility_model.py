@@ -344,7 +344,10 @@ def summarize_and_plot(gdf, shelters):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Orange County shelter accessibility model")
+    print("DEPRECATED: The live road-network/FEMA workflow is retired due repeated external service failures.")
+    print("Use the offline straight-line distance model: python scripts/distance_accessibility_model.py")
+    return
+    parser = argparse.ArgumentParser(description="Archived Orange County shelter accessibility model")
     parser.add_argument("--geocode-only", action="store_true", help="Geocode shelters for manual review, then stop")
     parser.add_argument("--use-geocoded", action="store_true", help="Run analysis using previously reviewed shelters_geocoded.csv")
     args = parser.parse_args()
