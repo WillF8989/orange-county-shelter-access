@@ -42,11 +42,12 @@ def fetch_acs():
         try:
             response = requests.get(ACS_URL, params=ACS_PARAMS, headers=headers, timeout=120)
             response.raise_for_status()
+            print(f"ACS HTTP status: {response.status_code}; content-type: {response.headers.get('Content-Type')}; body bytes: {len(response.content)}")
             if not response.content.strip():
                 raise RuntimeError(f"Census ACS API returned an empty body (HTTP {response.status_code}).")
             try:
                 payload = response.json()
-            except requests.exceptions.JSONDecodeError as exc:
+            except (requests.exceptions.JSONDecodeError, ValueError) as exc:
                 excerpt = response.text[:300].replace("\\n", " ")
                 raise RuntimeError(
                     f"Census ACS API returned non-JSON (HTTP {response.status_code}; "
