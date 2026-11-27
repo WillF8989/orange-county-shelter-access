@@ -1,0 +1,6 @@
+geopandas>=1.0,<2.0
+pandas>=2.2,<3.0
+numpy>=1.26,<3.0
+matplotlib>=3.8,<4.0
+scipy>=1.10,<2.0
+shapely>=2.0,<3.0
