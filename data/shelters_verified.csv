@@ -1,0 +1,15 @@
+shelter_id,name,address,city,state,zip,shelter_type,pet_friendly,general_public_eligible,source_agency,source_reference,verification_status,verified_date
+OC-01,Apopka High School,555 W Martin St,Apopka,FL,32712,General Population,True,True,Orange County OEM,OCFL Newsroom Hurricane Milton Activation Roster (Oct 2024),Verified,2026-11-27
+OC-02,Ocoee High School,1925 Ocoee Crown Point Pkwy,Ocoee,FL,34761,General Population,True,True,Orange County OEM,OCFL Newsroom Hurricane Milton Activation Roster (Oct 2024),Verified,2026-11-27
+OC-03,Lake Buena Vista High School,11305 Daryl Carter Pkwy,Orlando,FL,32836,General Population,False,True,Orange County OEM,OCFL Newsroom Hurricane Milton Activation Roster (Oct 2024),Verified,2026-11-27
+OC-04,Oak Ridge High School,700 W Oak Ridge Rd,Orlando,FL,32809,General Population,False,True,Orange County OEM,OCFL Newsroom Hurricane Milton Activation Roster (Oct 2024),Verified,2026-11-27
+OC-05,Carver Middle School,4500 W Columbia St,Orlando,FL,32811,General Population,False,True,Orange County OEM,OCFL Newsroom Hurricane Milton Activation Roster (Oct 2024),Verified,2026-11-27
+OC-06,Colonial High School,6100 Oleander Dr,Orlando,FL,32807,General Population,True,True,Orange County OEM,OCFL Newsroom Hurricane Milton Activation Roster (Oct 2024),Verified,2026-11-27
+OC-07,Union Park Middle School,1844 Westfall Dr,Orlando,FL,32817,General Population,False,True,Orange County OEM,OCFL Newsroom Hurricane Milton Activation Roster (Oct 2024),Verified,2026-11-27
+OC-08,Odyssey Middle School,9290 Lee Vista Blvd,Orlando,FL,32829,General Population,False,True,Orange County OEM,OCFL Newsroom Hurricane Milton Activation Roster (Oct 2024),Verified,2026-11-27
+OC-09,Timber Springs Middle School,16001 Timber Park Ln,Orlando,FL,32828,General Population,True,True,Orange County OEM,OCFL Newsroom Hurricane Milton Activation Roster (Oct 2024),Verified,2026-11-27
+OC-10,Lake Nona High School,12500 Narcoossee Rd,Orlando,FL,32832,General Population,False,True,Orange County OEM,OCFL Newsroom Hurricane Milton Activation Roster (Oct 2024),Verified,2026-11-27
+OC-11,Wedgefield K-8 School,3835 Bancroft Blvd,Orlando,FL,32833,General Population,True,True,Orange County OEM,OCFL Newsroom Hurricane Milton Activation Roster (Oct 2024),Verified,2026-11-27
+OC-12,Silver Star Recreation Center,2801 N Apopka Vineland Rd,Orlando,FL,32818,Special Needs (PSN),True,False,Orange County OEM,OCFL PSN Shelter Roster (Pre-Registration Required),Verified,2026-11-27
+OC-13,Goldenrod Recreation Center,4863 N Goldenrod Rd,Winter Park,FL,32792,Special Needs (PSN),True,False,Orange County OEM,OCFL PSN Shelter Roster (Pre-Registration Required),Verified,2026-11-27
+OC-14,South Econ Community Park,3850 S Econlockhatchee Trl,Orlando,FL,32829,Special Needs (PSN),True,False,Orange County OEM,OCFL PSN Shelter Roster (Pre-Registration Required),Verified,2026-11-27
