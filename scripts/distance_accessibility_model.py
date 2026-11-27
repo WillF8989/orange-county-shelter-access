@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import geopandas as gpd
 import matplotlib.pyplot as plt
-from scipy.stats import spearmanr
+from scipy.stats import spearmanr, mannwhitneyu, kruskal
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
@@ -86,6 +86,18 @@ def main():
             "population_beyond": total_population - pop_within,
         })
     thresholds = pd.DataFrame(threshold_rows)
+    boundary_rows = []
+    for threshold in (3, 5, 10):
+        within = tracts.boundary_nearest_shelter_miles <= threshold
+        population_within = int(tracts.loc[within, "population"].sum())
+        boundary_rows.append({
+            "boundary_distance_threshold_miles": threshold,
+            "tracts_within": int(within.sum()),
+            "population_within": population_within,
+            "population_total": total_population,
+            "pct_population_within": round(100 * population_within / total_population, 2),
+        })
+    boundary_thresholds = pd.DataFrame(boundary_rows)
     quartile_rows = []
     for quartile, group in tracts.groupby("zero_vehicle_quartile", observed=True):
         quartile_rows.append({
@@ -100,7 +112,14 @@ def main():
             "mean_boundary_distance_miles": round(group.boundary_nearest_shelter_miles.mean(), 3),
         })
     quartiles = pd.DataFrame(quartile_rows)
-    rho = spearmanr(tracts.zero_vehicle_pct, tracts.centroid_nearest_shelter_miles, nan_policy="omit")
+    valid_vehicle = tracts.zero_vehicle_pct.notna()
+    rho = spearmanr(tracts.loc[valid_vehicle, "zero_vehicle_pct"],
+                   tracts.loc[valid_vehicle, "centroid_nearest_shelter_miles"])
+    qgroups = [tracts.loc[valid_vehicle & (tracts.zero_vehicle_quartile == q),
+                         "centroid_nearest_shelter_miles"]
+               for q in ["Q1 Lowest", "Q2", "Q3", "Q4 Highest"]]
+    q4_q1_mw = mannwhitneyu(qgroups[3], qgroups[0], alternative="two-sided")
+    quartile_kw = kruskal(*qgroups)
 
     result_cols = ["GEOID", "NAME", "acs_tract_name", "population", "households",
                    "zero_vehicle_households", "zero_vehicle_pct", "zero_vehicle_quartile",
@@ -112,6 +131,7 @@ def main():
         PROCESSED / "orange_county_tract_distance_access.geojson", driver="GeoJSON")
     thresholds.to_csv(OUTPUTS / "threshold_access_summary.csv", index=False)
     quartiles.to_csv(OUTPUTS / "zero_vehicle_quartile_summary.csv", index=False)
+    boundary_thresholds.to_csv(OUTPUTS / "boundary_threshold_sensitivity.csv", index=False)
 
     summary = {
         "tract_count": int(len(tracts)),
@@ -125,10 +145,16 @@ def main():
             "Q4_vs_Q1_mann_whitney_U": float(q4_q1_mw.statistic),
             "Q4_vs_Q1_mann_whitney_p": float(q4_q1_mw.pvalue),
         },
+        "quartile_tests": {
+            "kruskal_H": float(quartile_kw.statistic), "kruskal_p": float(quartile_kw.pvalue),
+            "Q4_vs_Q1_mann_whitney_U": float(q4_q1_mw.statistic),
+            "Q4_vs_Q1_mann_whitney_p": float(q4_q1_mw.pvalue),
+        },
         "analysis_type": "Straight-line geographic proximity; not driving time or route distance",
         "public_eligible_shelters_used": int(len(public)),
         "manual_coordinate_site": "OC-10 Lake Nona High School; pin confirmation pending",
         "thresholds": threshold_rows,
+        "boundary_threshold_sensitivity": boundary_rows,
         "boundary_threshold_sensitivity": boundary_rows,
         "quartiles": quartile_rows,
     }
@@ -174,6 +200,7 @@ This analysis measures straight-line distance from 2023 census tract geometric c
 - Public-eligible shelters used: {len(public)}
 - OC-10 Lake Nona High uses a manually sourced point; pin review is still needed.
 - Zero-vehicle-share analysis includes {int(valid_vehicle.sum())} tracts; {len(tracts) - int(valid_vehicle.sum())} tracts with missing household denominator are excluded from quartile/correlation tests.
+- Zero-vehicle-share analysis includes {int(valid_vehicle.sum())} tracts; {len(tracts) - int(valid_vehicle.sum())} tracts with missing household denominator are excluded from quartile/correlation tests.
 
 ## Association
 Spearman correlation between tract zero-vehicle-household share and centroid distance: rho={rho.statistic:.4f}, p={rho.pvalue:.4g} (n={int(valid_vehicle.sum())}). This is descriptive, tract-level correlation, not individual-level or causal evidence.
@@ -181,6 +208,9 @@ Quartile tests: Kruskal-Wallis H={quartile_kw.statistic:.4f}, p={quartile_kw.pva
 
 ## Distance-threshold coverage
 {thresholds.to_markdown(index=False)}
+
+## Boundary-distance sensitivity (tract boundary to shelter)
+{boundary_thresholds.to_markdown(index=False)}
 
 ## Boundary-distance sensitivity (tract boundary to shelter)
 {boundary_thresholds.to_markdown(index=False)}
