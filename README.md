@@ -6,7 +6,7 @@
 How does modeled emergency-shelter driving accessibility across Orange County change under congestion and hypothetical flood-related network disruption, and how do outcomes compare across census tracts with different zero-vehicle household shares?
 
 ## Scope and status
-This is a student research project/pipeline. The shelter roster supplied by the project author is stored in `data/shelters_verified.csv`; it has not been independently authenticated by this repository. The pipeline has **not** yet completed an end-to-end live-data run. Do not report model results, make claims about inequity, or submit the manuscript until the data pull, geocoding, routing, and output QA are complete.
+This is a student research project/pipeline. The shelter roster supplied by the project author is stored in `data/shelters_verified.csv`; it has not been independently authenticated as current activation or capacity data. Source retrieval completed on 2026-11-27, including 2023 ACS tract estimates, 2023 TIGER/Line Florida tract file, and shelter geocoding. Thirteen shelter locations were matched by the Census geocoder; Lake Nona High School was manually located after the geocoder returned no match, using public coordinate reference and its official address. All locations still require final pin-level review. The full network model and output QA remain pending; do not report results or submit the manuscript until they finish and are checked.
 
 ## Four scenarios
 1. **Baseline free-flow:** shortest modeled drive time to the nearest general-public-eligible shelter.
@@ -27,8 +27,10 @@ Census tract **geometric centroids** are snapped to nearest drivable network nod
 
 The tract geographic-zone categories (Urban Core, Suburban, Rural/Exurban) are operational definitions based on distance from downtown Orlando and population density. They should be presented as study-specific definitions, not universal urban/rural classifications.
 
-## Automated source-data retrieval
-A GitHub Actions workflow is included at `.github/workflows/download-source-data.yml`. To run it: open the repository's **Actions** tab → **Download source data (manual run)** → **Run workflow** → choose `main` → **Run workflow**. When it finishes, open the run and download the artifact named `orange-county-source-data`. The artifact contains TIGER/Line tract ZIP, ACS CSV, shelter geocoder CSV, and review CSV. The workflow is not automatically triggered and the artifact is temporary (30-day retention). Review the shelter matches manually.
+## Automated data and model workflows
+The source-data retrieval workflow at `.github/workflows/download-source-data.yml` has completed successfully. Its artifact contains the 2023 TIGER/Line tract ZIP, ACS 2023 5-year tract CSV, and shelter geocoder outputs. The geocoded shelter coordinates with provenance notes are committed at `data/processed/shelters_geocoded.csv`.
+
+To run the full analysis, open **Actions** → **Run shelter accessibility model (manual run)** → **Run workflow** → choose `main` → **Run workflow**. The workflow installs dependencies, executes the four scenarios using the committed geocoded shelter list, runs output QA, and uploads an artifact named `orange-county-accessibility-model-outputs`. It requires the `CENSUS_API_KEY` repository secret. Runs are manual and artifacts are retained for 30 days.
 
 
 ## Requirements
@@ -118,4 +120,4 @@ python run_accessibility_model.py --use-geocoded
 After the analysis and manuscript are complete, create a GitHub release and archive it with Zenodo to obtain a DOI. Update `CITATION.cff` and the manuscript with that DOI. OSF Preprints is a separate preprint submission step; submit only a finished paper with checked results and complete references. A DOI is not equivalent to journal publication or peer review.
 
 ## Current status
-The code and input roster are uploaded as a research pipeline. The end-to-end live analysis has not been run, and results are not available yet.
+Source-data retrieval is complete and archived as a GitHub Actions artifact. A full model workflow and output QA step have been added but have not yet completed. No model findings are available until that workflow succeeds and outputs are audited.
