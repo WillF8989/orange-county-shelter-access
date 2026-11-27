@@ -32,10 +32,12 @@ Manual run: **Actions → Run distance-based shelter accessibility model → Run
 - `data/processed/tract_distance_access_results.csv` — tract-level results
 - `data/processed/orange_county_tract_distance_access.geojson` — tract geometries and distance attributes
 - `outputs/analysis_summary.json` — key results
-- `outputs/threshold_access_summary.csv` — population coverage thresholds
+- `outputs/threshold_access_summary.csv` — centroid-based population coverage thresholds
+- `outputs/boundary_threshold_sensitivity.csv` — tract-boundary distance sensitivity
 - `outputs/boundary_threshold_sensitivity.csv` — boundary-distance coverage sensitivity
 - `outputs/zero_vehicle_quartile_summary.csv` — quartile statistics
 - `outputs/distance_model_qa_report.md` — QA report
+- `manuscript/distance_based_preprint_draft.md` — preprint manuscript draft
 - `figures/` — map and statistical plots
 - `manuscript/` — draft manuscript
 
