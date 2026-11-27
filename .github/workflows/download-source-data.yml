@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install downloader dependencies
-        run: python -m pip install requests
+        run: python -m pip install requests pandas
       - name: Download TIGER/Line and ACS
         run: python scripts/download_inputs.py
       - name: Geocode shelter list (Census Geocoder)
