@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this research code or dataset, please cite the archived version once a DOI is assigned."
+title: "The Geography of Emergency Access"
+authors:
+  - family-names: "Ford"
+    given-names: "Will"
+version: "0.1.0"
+date-released: "2026-11-27"
+license: "MIT"
