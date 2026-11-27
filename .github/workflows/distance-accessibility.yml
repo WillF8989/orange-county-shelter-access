@@ -21,19 +21,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
-      - name: Download archived source-data artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: orange-county-source-data
-          repository: WillF8989/orange-county-shelter-access
-          run-id: 46046731782
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: source-data
-      - name: Place source inputs
-        run: |
-          mkdir -p data/raw
-          cp source-data/raw/acs_2023_5yr_orange_county_tract.csv data/raw/
-          cp source-data/raw/tigerline_2023_tracts_fl.zip data/raw/
+      - name: Download official Census inputs
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+        run: python scripts/download_inputs.py
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
