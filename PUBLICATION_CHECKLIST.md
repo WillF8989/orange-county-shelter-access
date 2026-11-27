@@ -3,13 +3,12 @@
 **Do not submit a preprint yet.** Finish the model run, quality assurance, and manuscript first.
 
 ## Phase A — Run and audit
-1. Run on a computer with internet access and Python 3.10/3.11.
-2. Install requirements and set `CENSUS_API_KEY`.
-3. Run `python run_accessibility_model.py`.
-4. Verify geocoder matches and manually correct the generated geocoding CSV.
-5. Rerun with `python run_accessibility_model.py --use-geocoded`.
-6. Review output tables and maps. Check tract population totals, route monotonicity, FEMA coverage, flood-edge removal, and graph connectivity.
-7. Record data retrieval dates, OSM network snapshot/version, ACS/TIGER vintages, and software versions.
+1. Source data retrieval has been completed in GitHub Actions; archive the source-data artifact for reproducibility.
+2. Review `data/processed/shelters_geocoded.csv`: 13 Census-geocoder matches plus one manual Lake Nona High coordinate. Verify all campus pins; do not consider manual coordinate fully validated until pin review is complete.
+3. Run the GitHub Actions workflow **Run shelter accessibility model (manual run)** (requires the `CENSUS_API_KEY` secret).
+4. Retrieve the `orange-county-accessibility-model-outputs` artifact.
+5. Review output tables/maps. Check tract population totals, route monotonicity, FEMA coverage, flood-edge removal, graph connectivity, coordinate snapping, and outliers.
+6. Record data retrieval dates, OSM network snapshot/version, ACS/TIGER vintages, and software versions. Do not proceed to manuscript claims until QA is confirmed.
 
 ## Phase B — Manuscript
 1. Use `manuscript/manuscript_template.md` as the outline.
