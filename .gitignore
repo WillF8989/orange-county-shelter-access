@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.osmnx_cache/
+.env
+.env.*
+!.env.example
