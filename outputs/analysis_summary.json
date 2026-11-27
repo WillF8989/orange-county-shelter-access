@@ -1,6 +1,16 @@
 {
   "tract_count": 267,
   "population_sum": 1440471,
+  "mean_centroid_distance_miles": 3.2850494721503782,
+  "median_centroid_distance_miles": 3.062129828042251,
+  "population_weighted_mean_centroid_distance_miles": 3.4183836521887265,
+  "mean_boundary_distance_miles": 2.3404287340192025,
+  "mean_centroid_minus_boundary_distance_miles": 0.9446207381311754,
+  "tracts_in_zero_vehicle_analysis": 265,
+  "zero_vehicle_missing_tracts": [
+    "12095016515",
+    "12095990000"
+  ],
   "households_sum": 508907,
   "zero_vehicle_households_sum": 27551,
   "zero_vehicle_share_percent": 5.4138,
