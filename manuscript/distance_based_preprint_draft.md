@@ -75,4 +75,4 @@ This study produces a reproducible baseline of straight-line shelter proximity a
 - U.S. Census Bureau. 2023 TIGER/Line Census Tracts, Florida: https://www2.census.gov/geo/tiger/TIGER2023/TRACT/tl_2023_12_tract.zip
 - U.S. Census Bureau. 2023 ACS 5-year estimates, tables B01001 and B08201: https://api.census.gov/data/2023/acs/acs5
 - U.S. Census Bureau. Census Geocoder documentation: https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html
-- Shelter roster: project-compiled historical source references; not an independently verified current activation list.
+- Orange County Newsroom. Milton Updates (October 2024), historical shelter roster: https://newsroom.ocfl.net/media-advisories/press-releases/2024/10/milton-updates/\n- Shelter roster: project-compiled historical source references; not an independently verified current activation list.
