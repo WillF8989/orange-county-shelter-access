@@ -174,7 +174,7 @@ def route_scenarios(graph, tracts, shelters, flood_keys):
     tract_centers = tracts.to_crs(FL_EAST).geometry.centroid
     tract_nodes = ox.nearest_nodes(graph_proj, X=tract_centers.x, Y=tract_centers.y)
     shelter_points = gpd.GeoDataFrame(public, geometry=gpd.points_from_xy(public.geocoded_lon, public.geocoded_lat), crs=WGS84).to_crs(graph_proj.graph["crs"])
-    shelter_nodes = list(set(ox.nearest_nodes(graph_proj, X=shelter_points.geometry.x, Y=shelter_points.geometry.y))
+    shelter_nodes = list(set(ox.nearest_nodes(graph_proj, X=shelter_points.geometry.x, Y=shelter_points.geometry.y)))
     graph_rev = graph_proj.reverse(copy=True)
     baseline = nx.multi_source_dijkstra_path_length(graph_rev, shelter_nodes, weight="travel_min")
     tracts["baseline_min"] = pd.Series(tract_nodes, index=tracts.index).map(baseline)
@@ -297,5 +297,5 @@ def main():
     print("Model run completed. Review all generated outputs before interpreting or publishing.")
 
 
-if (name == "main"):
+if __name__ == "__main__":
     main()
