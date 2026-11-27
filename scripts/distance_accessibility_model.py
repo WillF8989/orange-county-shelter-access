@@ -120,10 +120,16 @@ def main():
         "zero_vehicle_households_sum": int(tracts.zero_vehicle_households.sum()),
         "zero_vehicle_share_percent": round(100 * tracts.zero_vehicle_households.sum() / tracts.households.sum(), 4),
         "spearman_zero_vehicle_pct_vs_centroid_distance": {"rho": float(rho.statistic), "p_value": float(rho.pvalue)},
+        "quartile_tests": {
+            "kruskal_H": float(quartile_kw.statistic), "kruskal_p": float(quartile_kw.pvalue),
+            "Q4_vs_Q1_mann_whitney_U": float(q4_q1_mw.statistic),
+            "Q4_vs_Q1_mann_whitney_p": float(q4_q1_mw.pvalue),
+        },
         "analysis_type": "Straight-line geographic proximity; not driving time or route distance",
         "public_eligible_shelters_used": int(len(public)),
         "manual_coordinate_site": "OC-10 Lake Nona High School; pin confirmation pending",
         "thresholds": threshold_rows,
+        "boundary_threshold_sensitivity": boundary_rows,
         "quartiles": quartile_rows,
     }
     (OUTPUTS / "analysis_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
@@ -167,12 +173,17 @@ This analysis measures straight-line distance from 2023 census tract geometric c
 - Zero-vehicle share of summed households: {summary['zero_vehicle_share_percent']:.2f}%
 - Public-eligible shelters used: {len(public)}
 - OC-10 Lake Nona High uses a manually sourced point; pin review is still needed.
+- Zero-vehicle-share analysis includes {int(valid_vehicle.sum())} tracts; {len(tracts) - int(valid_vehicle.sum())} tracts with missing household denominator are excluded from quartile/correlation tests.
 
 ## Association
-Spearman correlation between tract zero-vehicle-household share and centroid distance: rho={rho.statistic:.4f}, p={rho.pvalue:.4g}. This is descriptive, tract-level correlation, not individual-level or causal evidence.
+Spearman correlation between tract zero-vehicle-household share and centroid distance: rho={rho.statistic:.4f}, p={rho.pvalue:.4g} (n={int(valid_vehicle.sum())}). This is descriptive, tract-level correlation, not individual-level or causal evidence.
+Quartile tests: Kruskal-Wallis H={quartile_kw.statistic:.4f}, p={quartile_kw.pvalue:.4g}; Q4-vs-Q1 Mann-Whitney U={q4_q1_mw.statistic:.1f}, p={q4_q1_mw.pvalue:.4g}.
 
 ## Distance-threshold coverage
 {thresholds.to_markdown(index=False)}
+
+## Boundary-distance sensitivity (tract boundary to shelter)
+{boundary_thresholds.to_markdown(index=False)}
 
 ## Zero-vehicle quartile comparison
 {quartiles.to_markdown(index=False)}
