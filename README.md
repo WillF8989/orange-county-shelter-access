@@ -40,10 +40,10 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-A Census API key is optional for this query but recommended if you plan to make repeated requests. If you have one, set it in the current terminal session:
+The Census API requires a key for ACS requests. Request a free key from the Census Bureau and set it in your current terminal session:
 
 ```bash
-# Optional: export CENSUS_API_KEY="PASTE_YOUR_KEY_HERE"
+export CENSUS_API_KEY="PASTE_YOUR_KEY_HERE"
 python run_accessibility_model.py
 ```
 
@@ -61,7 +61,7 @@ py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-# Optional: $env:CENSUS_API_KEY="PASTE_YOUR_KEY_HERE"
+$env:CENSUS_API_KEY="PASTE_YOUR_KEY_HERE"
 python run_accessibility_model.py
 ```
 
