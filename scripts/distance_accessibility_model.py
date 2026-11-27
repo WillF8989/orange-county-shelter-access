@@ -5,6 +5,7 @@ and the project shelter-coordinate file.
 """
 from pathlib import Path
 import zipfile
+import json
 import numpy as np
 import pandas as pd
 import geopandas as gpd
@@ -60,7 +61,7 @@ def main():
     nearest_idx = distances_ft.argmin(axis=1)
     tracts["centroid_nearest_shelter_miles"] = distances_ft.min(axis=1) / 5280
     tracts["nearest_public_shelter_id"] = public.iloc[nearest_idx].shelter_id.to_numpy()
-    tracts["nearest_public_shelter_name"] = public.iloc[nearest_idx].name.to_numpy()
+    tracts["nearest_public_shelter_name"] = public.iloc[nearest_idx]["name"].to_numpy()
     boundary_ft = np.column_stack([tracts.geometry.distance(p) for p in public_gdf.geometry])
     tracts["boundary_nearest_shelter_miles"] = boundary_ft.min(axis=1) / 5280
     tracts["centroid_minus_boundary_miles"] = tracts.centroid_nearest_shelter_miles - tracts.boundary_nearest_shelter_miles
@@ -125,7 +126,7 @@ def main():
         "thresholds": threshold_rows,
         "quartiles": quartile_rows,
     }
-    (OUTPUTS / "analysis_summary.json").write_text(pd.Series(summary).to_json(indent=2), encoding="utf-8")
+    (OUTPUTS / "analysis_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     # Map of centroid-distance values by tract.
     fig, ax = plt.subplots(figsize=(10, 8), dpi=300)
