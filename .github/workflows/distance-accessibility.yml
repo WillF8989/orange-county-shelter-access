@@ -1,0 +1,66 @@
+name: Run distance-based shelter accessibility model
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/distance_accessibility_model.py"
+      - "data/processed/shelters_distance_model_input.csv"
+      - ".github/workflows/distance-accessibility.yml"
+      - "requirements-distance.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  distance-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Download archived source-data artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: orange-county-source-data
+          repository: WillF8989/orange-county-shelter-access
+          run-id: 46046731782
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: source-data
+      - name: Place source inputs
+        run: |
+          mkdir -p data/raw
+          cp source-data/raw/acs_2023_5yr_orange_county_tract.csv data/raw/
+          cp source-data/raw/tigerline_2023_tracts_fl.zip data/raw/
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install analysis dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-distance.txt
+      - name: Run straight-line distance model
+        run: python scripts/distance_accessibility_model.py
+      - name: Commit generated outputs to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/tract_distance_access_results.csv data/processed/orange_county_tract_distance_access.geojson outputs figures
+          git diff --cached --quiet || git commit -m "Publish distance-based shelter accessibility outputs"
+          git push
+      - name: Upload full reproducibility outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: orange-county-distance-accessibility-results
+          path: |
+            data/raw/acs_2023_5yr_orange_county_tract.csv
+            data/raw/tigerline_2023_tracts_fl.zip
+            data/processed/shelters_distance_model_input.csv
+            data/processed/tract_distance_access_results.csv
+            data/processed/orange_county_tract_distance_access.geojson
+            outputs/**
+            figures/**
+          retention-days: 30
