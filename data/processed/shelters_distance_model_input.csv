@@ -1,0 +1,15 @@
+shelter_id,name,lat,lon,general_public_eligible,coordinate_source,coordinate_note
+OC-01,Apopka High School,28.691279,-81.521076,true,Census Geocoder,Address match; pin confirmation still recommended
+OC-02,Ocoee High School,28.599317,-81.561617,true,Census Geocoder,Address match; pin confirmation still recommended
+OC-03,Lake Buena Vista High School,28.403369,-81.497119,true,Census Geocoder,Address match; pin confirmation still recommended
+OC-04,Oak Ridge High School,28.472648,-81.385201,true,Census Geocoder,Address match; pin confirmation still recommended
+OC-05,Carver Middle School,28.526929,-81.436559,true,Census Geocoder,Address match; pin confirmation still recommended
+OC-06,Colonial High School,28.553572,-81.306533,true,Census Geocoder,Address match; pin confirmation still recommended
+OC-07,Union Park Middle School,28.569724,-81.247547,true,Census Geocoder,Address match; pin confirmation still recommended
+OC-08,Odyssey Middle School,28.477328,-81.256974,true,Census Geocoder,Address match; pin confirmation still recommended
+OC-09,Timber Springs Middle School,28.534925,-81.139532,true,Census Geocoder,Address match; pin confirmation still recommended
+OC-10,Lake Nona High School,28.3806416,-81.2471153,true,Manual coordinate,LatLong.net listing with school address cross-check; verify exact campus pin
+OC-11,Wedgefield K-8 School,28.490747,-81.078595,true,Census Geocoder,Address match; pin confirmation still recommended
+OC-12,Silver Star Recreation Center,28.578320,-81.496730,false,Census Geocoder,PSN-only site; excluded from public-access distance model
+OC-13,Goldenrod Recreation Center,28.609157,-81.284658,false,Census Geocoder,PSN-only site; excluded from public-access distance model
+OC-14,South Econ Community Park,28.497965,-81.255264,false,Census Geocoder,PSN-only site; excluded from public-access distance model
