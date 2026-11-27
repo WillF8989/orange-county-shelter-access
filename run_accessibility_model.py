@@ -205,14 +205,21 @@ def identify_flood_exposed_edges(graph):
     SOURCE_ACCESS_TIMES["fema_nfhl_query_started_utc"] = datetime.now(timezone.utc).isoformat()
     nodes, edges = ox.graph_to_gdfs(graph)
     county_poly = nodes.to_crs(WGS84).unary_union.convex_hull
-    floods = query_fema_flood_zones(county_poly.bounds)
-    edges_proj = edges.reset_index().to_crs(FL_EAST)
-    floods_proj = floods.to_crs(FL_EAST)
-    joined = gpd.sjoin(edges_proj[["u", "v", "key", "geometry"]], floods_proj[["FLD_ZONE", "geometry"]], predicate="intersects", how="inner")
-    keys = set(zip(joined.u, joined.v, joined.key))
-    SOURCE_ACCESS_TIMES["fema_nfhl_retrieved_utc"] = datetime.now(timezone.utc).isoformat()
-    print(f"  Flood-zone-intersecting edges: {len(keys):,}")
-    return keys
+    try:
+        floods = query_fema_flood_zones(county_poly.bounds)
+        edges_proj = edges.reset_index().to_crs(FL_EAST)
+        floods_proj = floods.to_crs(FL_EAST)
+        joined = gpd.sjoin(edges_proj[["u", "v", "key", "geometry"]], floods_proj[["FLD_ZONE", "geometry"]], predicate="intersects", how="inner")
+        keys = set(zip(joined.u, joined.v, joined.key))
+        SOURCE_ACCESS_TIMES["fema_nfhl_retrieved_utc"] = datetime.now(timezone.utc).isoformat()
+        print(f"  Flood-zone-intersecting edges: {len(keys):,}")
+        return keys
+    except Exception as exc:
+        SOURCE_ACCESS_TIMES["fema_nfhl_status"] = "unavailable"
+        SOURCE_ACCESS_TIMES["fema_nfhl_error"] = str(exc)
+        print(f"  WARNING: FEMA flood data unavailable: {exc}")
+        print("  Continuing with baseline and congestion scenarios. Flood scenario will be omitted.")
+        return None
 
 
 def route_scenarios(graph, tracts, shelters, flood_keys):
@@ -228,13 +235,18 @@ def route_scenarios(graph, tracts, shelters, flood_keys):
     tracts["baseline_min"] = pd.Series(tract_nodes, index=tracts.index).map(baseline)
     tracts["mod_congestion_min"] = tracts.baseline_min / 0.75
     tracts["sev_congestion_min"] = tracts.baseline_min / 0.50
-    flood_rev = graph_rev.copy()
-    reverse_keys = [(v, u, k) for (u, v, k) in flood_keys if flood_rev.has_edge(v, u, k)]
-    flood_rev.remove_edges_from(reverse_keys)
-    disrupted = nx.multi_source_dijkstra_path_length(flood_rev, shelter_nodes, weight="travel_min")
-    tracts["flood_disrupted_min"] = pd.Series(tract_nodes, index=tracts.index).map(disrupted)
-    tracts["disconnected_in_flood"] = tracts.flood_disrupted_min.isna()
-    tracts["reroute_penalty_min"] = np.where(~tracts.disconnected_in_flood, np.maximum(0, tracts.flood_disrupted_min - tracts.baseline_min), np.nan)
+    if flood_keys is not None:
+        flood_rev = graph_rev.copy()
+        reverse_keys = [(v, u, k) for (u, v, k) in flood_keys if flood_rev.has_edge(v, u, k)]
+        flood_rev.remove_edges_from(reverse_keys)
+        disrupted = nx.multi_source_dijkstra_path_length(flood_rev, shelter_nodes, weight="travel_min")
+        tracts["flood_disrupted_min"] = pd.Series(tract_nodes, index=tracts.index).map(disrupted)
+        tracts["disconnected_in_flood"] = tracts.flood_disrupted_min.isna()
+        tracts["reroute_penalty_min"] = np.where(~tracts.disconnected_in_flood, np.maximum(0, tracts.flood_disrupted_min - tracts.baseline_min), np.nan)
+    else:
+        tracts["flood_disrupted_min"] = np.nan
+        tracts["disconnected_in_flood"] = False
+        tracts["reroute_penalty_min"] = np.nan
     tracts["zvh_quartile"] = pd.qcut(tracts.zero_vehicle_pct.rank(method="first"), 4, labels=["Q1 (Lowest)", "Q2", "Q3", "Q4 (Highest)"])
     columns = ["GEOID", "TRACTCE", "zone", "population", "total_households", "zero_vehicle_households", "zero_vehicle_pct", "zvh_quartile", "baseline_min", "mod_congestion_min", "sev_congestion_min", "flood_disrupted_min", "reroute_penalty_min", "disconnected_in_flood"]
     tracts[columns].to_csv(ROOT / "data/processed/tract_accessibility_results.csv", index=False)
@@ -245,21 +257,33 @@ def summarize_and_plot(gdf, shelters):
     print("[6/6] Creating summary tables and 300-DPI figures...")
     total_pop = gdf.population.sum()
     rows = []
+    flood_available = gdf.flood_disrupted_min.notna().any()
     for zone, group in gdf.groupby("zone", observed=True):
-        reachable = group[~group.disconnected_in_flood]
-        isolated = group[group.disconnected_in_flood]
-        rows.append({"table": "Zone summary", "group": zone, "tracts_n": len(group), "population": int(group.population.sum()), "baseline_median_min": round(group.baseline_min.median(), 2), "baseline_mean_min": round(group.baseline_min.mean(), 2), "flood_reachable_mean_min": round(reachable.flood_disrupted_min.mean(), 2), "mean_reroute_penalty_min": round(reachable.reroute_penalty_min.mean(), 2), "disconnected_tracts": len(isolated), "disconnected_pop": int(isolated.population.sum())})
-    reach = gdf[~gdf.disconnected_in_flood]
-    disconnected = gdf[gdf.disconnected_in_flood]
-    rows.append({"table": "Zone summary", "group": "Orange County Total", "tracts_n": len(gdf), "population": int(total_pop), "baseline_median_min": round(gdf.baseline_min.median(), 2), "baseline_mean_min": round(gdf.baseline_min.mean(), 2), "flood_reachable_mean_min": round(reach.flood_disrupted_min.mean(), 2), "mean_reroute_penalty_min": round(reach.reroute_penalty_min.mean(), 2), "disconnected_tracts": len(disconnected), "disconnected_pop": int(disconnected.population.sum())})
-    scenarios = [("Baseline", gdf.baseline_min, gdf.baseline_min.isna()), ("Moderate congestion", gdf.mod_congestion_min, gdf.mod_congestion_min.isna()), ("Severe congestion", gdf.sev_congestion_min, gdf.sev_congestion_min.isna()), ("Flood disruption", gdf.flood_disrupted_min, gdf.flood_disrupted_min.isna())]
+        row = {"table": "Zone summary", "group": zone, "tracts_n": len(group), "population": int(group.population.sum()), "baseline_median_min": round(group.baseline_min.median(), 2), "baseline_mean_min": round(group.baseline_min.mean(), 2)}
+        if flood_available:
+            reachable = group[~group.disconnected_in_flood]
+            isolated = group[group.disconnected_in_flood]
+            row.update({"flood_reachable_mean_min": round(reachable.flood_disrupted_min.mean(), 2), "mean_reroute_penalty_min": round(reachable.reroute_penalty_min.mean(), 2), "disconnected_tracts": len(isolated), "disconnected_pop": int(isolated.population.sum())})
+        rows.append(row)
+    county_row = {"table": "Zone summary", "group": "Orange County Total", "tracts_n": len(gdf), "population": int(total_pop), "baseline_median_min": round(gdf.baseline_min.median(), 2), "baseline_mean_min": round(gdf.baseline_min.mean(), 2)}
+    if flood_available:
+        reach = gdf[~gdf.disconnected_in_flood]
+        disconnected = gdf[gdf.disconnected_in_flood]
+        county_row.update({"flood_reachable_mean_min": round(reach.flood_disrupted_min.mean(), 2), "mean_reroute_penalty_min": round(reach.reroute_penalty_min.mean(), 2), "disconnected_tracts": len(disconnected), "disconnected_pop": int(disconnected.population.sum())})
+    rows.append(county_row)
+    scenarios = [("Baseline", gdf.baseline_min, gdf.baseline_min.isna()), ("Moderate congestion", gdf.mod_congestion_min, gdf.mod_congestion_min.isna()), ("Severe congestion", gdf.sev_congestion_min, gdf.sev_congestion_min.isna())]
+    if flood_available:
+        scenarios.append(("Flood disruption", gdf.flood_disrupted_min, gdf.flood_disrupted_min.isna()))
     for label, minutes, missing in scenarios:
         over15 = (minutes > 15) | missing
         over20 = (minutes > 20) | missing
         rows.append({"table": "Scenario thresholds", "group": label, "tracts_gt15": int(over15.sum()), "pop_gt15": int(gdf.loc[over15, "population"].sum()), "pct_pop_gt15": round(gdf.loc[over15, "population"].sum() / total_pop * 100, 2), "tracts_gt20": int(over20.sum()), "pop_gt20": int(gdf.loc[over20, "population"].sum()), "pct_pop_gt20": round(gdf.loc[over20, "population"].sum() / total_pop * 100, 2), "disconnected_tracts": int(missing.sum()), "disconnected_pop": int(gdf.loc[missing, "population"].sum())})
     for quartile, group in gdf.groupby("zvh_quartile", observed=False):
-        reachable = group[~group.disconnected_in_flood]
-        rows.append({"table": "Zero-vehicle quartiles", "group": str(quartile), "tracts_n": len(group), "zvh_min_pct": round(group.zero_vehicle_pct.min(), 2), "zvh_max_pct": round(group.zero_vehicle_pct.max(), 2), "population": int(group.population.sum()), "baseline_mean_min": round(group.baseline_min.mean(), 2), "mean_reroute_penalty_min": round(reachable.reroute_penalty_min.mean(), 2), "disconnected_tracts": int(group.disconnected_in_flood.sum())})
+        row = {"table": "Zero-vehicle quartiles", "group": str(quartile), "tracts_n": len(group), "zvh_min_pct": round(group.zero_vehicle_pct.min(), 2), "zvh_max_pct": round(group.zero_vehicle_pct.max(), 2), "population": int(group.population.sum()), "baseline_mean_min": round(group.baseline_min.mean(), 2)}
+        if flood_available:
+            reachable = group[~group.disconnected_in_flood]
+            row.update({"mean_reroute_penalty_min": round(reachable.reroute_penalty_min.mean(), 2), "disconnected_tracts": int(group.disconnected_in_flood.sum())})
+        rows.append(row)
     pd.DataFrame(rows).to_csv(ROOT / "outputs/summary_tables.csv", index=False)
     public = shelters[shelters.general_public_eligible.astype(bool)]
     fig, ax = plt.subplots(figsize=(9, 7), dpi=300)
@@ -271,20 +295,23 @@ def summarize_and_plot(gdf, shelters):
     plt.tight_layout()
     fig.savefig(ROOT / "figures/fig1_baseline_accessibility.png", dpi=300)
     plt.close(fig)
-    fig, ax = plt.subplots(figsize=(9, 7), dpi=300)
-    reachable_plot = gdf[~gdf.disconnected_in_flood]
-    if not reachable_plot.empty:
-        reachable_plot.plot(column="reroute_penalty_min", cmap="Purples", legend=True, legend_kwds={"label": "Reroute penalty (minutes)", "shrink": 0.75}, edgecolor="gray", linewidth=0.2, ax=ax)
-    disconnected_plot = gdf[gdf.disconnected_in_flood]
-    if not disconnected_plot.empty:
-        disconnected_plot.plot(color="crimson", edgecolor="black", linewidth=0.3, ax=ax, label="Disconnected tracts")
-    ax.scatter(public.geocoded_lon, public.geocoded_lat, c="navy", marker="^", s=36, label="Public shelters", zorder=5)
-    ax.set_title("Hypothetical Flood-Exposure Disruption: Reroute Delays and Isolated Tracts")
-    ax.legend(loc="lower left")
-    ax.axis("off")
-    plt.tight_layout()
-    fig.savefig(ROOT / "figures/fig2_flood_disruption.png", dpi=300)
-    plt.close(fig)
+    if flood_available:
+        fig, ax = plt.subplots(figsize=(9, 7), dpi=300)
+        reachable_plot = gdf[~gdf.disconnected_in_flood]
+        if not reachable_plot.empty:
+            reachable_plot.plot(column="reroute_penalty_min", cmap="Purples", legend=True, legend_kwds={"label": "Reroute penalty (minutes)", "shrink": 0.75}, edgecolor="gray", linewidth=0.2, ax=ax)
+        disconnected_plot = gdf[gdf.disconnected_in_flood]
+        if not disconnected_plot.empty:
+            disconnected_plot.plot(color="crimson", edgecolor="black", linewidth=0.3, ax=ax, label="Disconnected tracts")
+        ax.scatter(public.geocoded_lon, public.geocoded_lat, c="navy", marker="^", s=36, label="Public shelters", zorder=5)
+        ax.set_title("Hypothetical Flood-Exposure Disruption: Reroute Delays and Isolated Tracts")
+        ax.legend(loc="lower left")
+        ax.axis("off")
+        plt.tight_layout()
+        fig.savefig(ROOT / "figures/fig2_flood_disruption.png", dpi=300)
+        plt.close(fig)
+    else:
+        print("  Skipping flood disruption figure: FEMA data unavailable for this run.")
     fig, ax = plt.subplots(figsize=(8, 5), dpi=300)
     stats = gdf.groupby("zvh_quartile", observed=False)[["baseline_min", "mod_congestion_min", "sev_congestion_min"]].mean()
     stats.plot(kind="bar", ax=ax, edgecolor="black", width=0.72)
@@ -306,10 +333,11 @@ def summarize_and_plot(gdf, shelters):
         "analysis_county": "Orange County, Florida (FIPS 12095)",
         "acs_vintage": "2023 ACS 5-year estimates",
         "tiger_line_vintage": "2023",
-        "scenarios": ["baseline_free_flow", "moderate_congestion_75pct_speed", "severe_congestion_50pct_speed", "fema_flood_zone_edge_removal"],
+        "scenarios": ["baseline_free_flow", "moderate_congestion_75pct_speed", "severe_congestion_50pct_speed"] + (["fema_flood_zone_edge_removal"] if flood_available else []),
+        "fema_flood_scenario_status": "included" if flood_available else "omitted_due_to_external_service_failure",
         "flood_test_note": "Hypothetical mapped flood-zone edge removal (A, AE, AH, AO, AR, A99, V, VE), not a storm forecast or actual closure map.",
         "census_api_key_used": bool(os.environ.get("CENSUS_API_KEY", "").strip()),
-        "output_files": ["outputs/summary_tables.csv", "data/processed/tract_accessibility_results.csv", "figures/fig1_baseline_accessibility.png", "figures/fig2_flood_disruption.png", "figures/fig3_zero_vehicle_comparison.png"],
+        "output_files": ["outputs/summary_tables.csv", "data/processed/tract_accessibility_results.csv", "figures/fig1_baseline_accessibility.png", "figures/fig3_zero_vehicle_comparison.png"] + (["figures/fig2_flood_disruption.png"] if flood_available else []),
     }
     with open(ROOT / "outputs/run_metadata.json", "w", encoding="utf-8") as fp:
         json.dump(run_info, fp, indent=2)
