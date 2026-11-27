@@ -27,6 +27,10 @@ Census tract **geometric centroids** are snapped to nearest drivable network nod
 
 The tract geographic-zone categories (Urban Core, Suburban, Rural/Exurban) are operational definitions based on distance from downtown Orlando and population density. They should be presented as study-specific definitions, not universal urban/rural classifications.
 
+## Automated source-data retrieval
+A GitHub Actions workflow is included at `.github/workflows/download-source-data.yml`. To run it: open the repository's **Actions** tab → **Download source data (manual run)** → **Run workflow** → choose `main` → **Run workflow**. When it finishes, open the run and download the artifact named `orange-county-source-data`. The artifact contains TIGER/Line tract ZIP, ACS CSV, shelter geocoder CSV, and review CSV. The workflow is not automatically triggered and the artifact is temporary (30-day retention). Review the shelter matches manually.
+
+
 ## Requirements
 Python 3.10 or 3.11 recommended. Use a fresh virtual environment.
 
