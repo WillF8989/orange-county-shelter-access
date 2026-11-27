@@ -8,6 +8,11 @@ How does modeled emergency-shelter driving accessibility across Orange County ch
 ## Scope and status
 This is a student research project/pipeline. The shelter roster supplied by the project author is stored in `data/shelters_verified.csv`; it has not been independently authenticated as current activation or capacity data. Source retrieval completed on 2026-11-27, including 2023 ACS tract estimates, 2023 TIGER/Line Florida tract file, and shelter geocoding. Thirteen shelter locations were matched by the Census geocoder; Lake Nona High School was manually located after the geocoder returned no match, using public coordinate reference and its official address. All locations still require final pin-level review. The full network model and output QA remain pending; do not report results or submit the manuscript until they finish and are checked.
 
+## Preliminary source-data QA (not model results)
+Input retrieval completed on 2026-11-27. The archived ACS extract contains 267 tract records (267 unique GEOIDs); summed tract estimates are population 1,440,471, households 508,907, and zero-vehicle households 27,551 (5.41% of summed households). These are input checks only, not accessibility findings; ACS estimates have sampling uncertainty and margins of error were not included in the downloaded extract.
+
+The shelter dataset has 14 coordinates: 11 general-public eligible and 3 PSN-only. Thirteen were Census-geocoder matches. Lake Nona High (OC-10) was manually located after the geocoder returned no match; source links and provenance are in the shelter CSV. The coordinate QA map and report are at `data/processed/source_data_quality_report.md` and `source_shelter_map.png`. The manual campus point still requires pin-level confirmation before publication.
+
 ## Four scenarios
 1. **Baseline free-flow:** shortest modeled drive time to the nearest general-public-eligible shelter.
 2. **Moderate congestion:** baseline time divided by 0.75 (uniform 25% speed reduction assumption).
