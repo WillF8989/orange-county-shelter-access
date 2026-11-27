@@ -74,7 +74,7 @@ def fetch_tracts_and_acs():
     tracts["GEOID"] = tracts.STATEFP + tracts.COUNTYFP + tracts.TRACTCE
     tracts = tracts.to_crs(WGS84)
     census_key = os.environ.get("CENSUS_API_KEY", "").strip()
-    params = {"get": "NAME,B01003_001E,B08201_001E,B08201_002E", "for": "tract:*", "in": "state:12 county:095"}
+    params = {"get": "NAME,B01001_001E,B08201_001E,B08201_002E", "for": "tract:*", "in": "state:12 county:095"}
     if census_key:
         params["key"] = census_key
     r = requests.get(ACS_URL, params=params, timeout=90)
@@ -83,9 +83,9 @@ def fetch_tracts_and_acs():
     SOURCE_ACCESS_TIMES["acs_api_retrieved_utc"] = datetime.now(timezone.utc).isoformat()
     acs = pd.DataFrame(rows[1:], columns=rows[0])
     acs["GEOID"] = acs.state + acs.county + acs.tract
-    for col in ["B01003_001E", "B08201_001E", "B08201_002E"]:
+    for col in ["B01001_001E", "B08201_001E", "B08201_002E"]:
         acs[col] = pd.to_numeric(acs[col], errors="coerce")
-    acs = acs.rename(columns={"B01003_001E": "population", "B08201_001E": "total_households", "B08201_002E": "zero_vehicle_households"})
+    acs = acs.rename(columns={"B01001_001E": "population", "B08201_001E": "total_households", "B08201_002E": "zero_vehicle_households"})
     acs["zero_vehicle_pct"] = np.where(acs.total_households > 0, 100 * acs.zero_vehicle_households / acs.total_households, np.nan)
     gdf = tracts.merge(acs[["GEOID", "population", "total_households", "zero_vehicle_households", "zero_vehicle_pct"]], on="GEOID", how="inner")
     projected = gdf.to_crs(FL_EAST)
